@@ -3,21 +3,30 @@ import { nanoid } from "nanoid";
 
 export default class ContactForm extends Component {
   state = {
-    contacts: [
-      { id: "id-1", name: "Rosie Simpson", number: "459-12-56" },
-      { id: "id-2", name: "Hermione Kline", number: "443-89-12" },
-      { id: "id-3", name: "Eden Clements", number: "645-17-79" },
-      { id: "id-4", name: "Annie Copeland", number: "227-91-26" },
-    ],
+    contacts: [],
     name: "",
     number: "",
-    filteredContacts: [
-      { id: "id-1", name: "Rosie Simpson", number: "459-12-56" },
-      { id: "id-2", name: "Hermione Kline", number: "443-89-12" },
-      { id: "id-3", name: "Eden Clements", number: "645-17-79" },
-      { id: "id-4", name: "Annie Copeland", number: "227-91-26" },
-    ],
+    filteredContacts: [],
   };
+
+  componentDidMount() {
+    // Зчитування контактів з localStorage при завантаженні
+    const savedContacts = localStorage.getItem("contacts");
+    if (savedContacts) {
+      const parsedContacts = JSON.parse(savedContacts);
+      this.setState({
+        contacts: parsedContacts,
+        filteredContacts: parsedContacts,
+      });
+    }
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    // Збереження контактів у localStorage при зміні списку
+    if (prevState.contacts !== this.state.contacts) {
+      localStorage.setItem("contacts", JSON.stringify(this.state.contacts));
+    }
+  }
 
   clickHandle = (event) => {
     event.preventDefault();
@@ -27,7 +36,7 @@ export default class ContactForm extends Component {
       return;
     }
 
-     const isDuplicate = contacts.some(
+    const isDuplicate = contacts.some(
       (contact) => contact.name.toLowerCase() === name.toLowerCase()
     );
 
@@ -37,7 +46,6 @@ export default class ContactForm extends Component {
     }
 
     const newContact = { id: nanoid(), name, number };
-
     const updatedContacts = [...contacts, newContact];
 
     this.setState({
@@ -63,21 +71,21 @@ export default class ContactForm extends Component {
     }
 
     const users = contacts.filter((contact) =>
-      contact.name.toLowerCase().includes(query),
+      contact.name.toLowerCase().includes(query)
     );
 
     this.setState({ filteredContacts: users });
   };
 
   deleteContact = (id) => {
-  const updatedContacts = this.state.contacts.filter(
-    (contact) => contact.id !== id
-  );
-  this.setState({
-    contacts: updatedContacts,
-    filteredContacts: updatedContacts,
-  });
-};
+    const updatedContacts = this.state.contacts.filter(
+      (contact) => contact.id !== id
+    );
+    this.setState({
+      contacts: updatedContacts,
+      filteredContacts: updatedContacts,
+    });
+  };
 
   render() {
     const { name, number, filteredContacts } = this.state;
@@ -116,7 +124,9 @@ export default class ContactForm extends Component {
             <li key={contact.id}>
               <h2>{contact.name}</h2>
               <p>{contact.number}</p>
-              <button onClick={() => this.deleteContact(contact.id)}>Delete</button>
+              <button onClick={() => this.deleteContact(contact.id)}>
+                Delete
+              </button>
             </li>
           ))}
         </ul>
